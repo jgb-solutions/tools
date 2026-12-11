@@ -76,7 +76,7 @@ The first release of Tools: 9 everyday utilities in one app. Text any number wit
 | COVID-19, Health, Financial features, Government app | No / not applicable                                                                        |
 | Data safety                                          | See below                                                                                  |
 | Advertising ID                                       | Yes, the app uses the advertising ID: Advertising or marketing                             |
-| AI-generated assets declaration                      | Don't label                                                   |
+| AI-generated assets declaration                      | Don't label                                                                                |
 
 ### Content rating questionnaire (IARC)
 
