@@ -7,16 +7,23 @@ import { SiteResult } from '@/components/thumbnail/SiteResult'
 import { SITE_OPTIONS, SITE_UI } from '@/components/thumbnail/sites'
 import { YouTubeResult } from '@/components/thumbnail/YouTubeResult'
 import { useVisitorData } from '@/lib/use-visitor-data'
-import { clearRecentVideos, getRecentVideos, lookupThumbnail } from '@/server/tools.functions'
+import { clearRecentThumbnails, getRecentThumbnails, lookupThumbnail, saveRecentThumbnail } from '@/server/tools.functions'
 import { toolById } from '@/tools'
-import type { RecentVideo, ThumbnailResult } from '@jgb/core/api'
+import type { RecentThumbnail, ThumbnailResult } from '@jgb/core/api'
 import { rateLimitedFor, waitText } from '@jgb/core/rpc/errors'
-import { detectThumbnailTarget, looksLikeLink, THUMBNAIL_SITE_NAMES, THUMBNAIL_SITES, type ThumbnailSite } from '@jgb/core/thumbnail-sites'
+import {
+  detectThumbnailTarget,
+  looksLikeLink,
+  THUMBNAIL_SITE_NAMES,
+  THUMBNAIL_SITES,
+  thumbnailPageLink,
+  type ThumbnailSite,
+} from '@jgb/core/thumbnail-sites'
 import { thumbUrl, watchUrl } from '@jgb/core/youtube'
 
-// This browser's recent YouTube videos (anonymous device cookie), loaded once the static page opens.
-const loadRecent = () => getRecentVideos()
-const NO_VIDEOS: RecentVideo[] = []
+// This browser's Recent thumbnails, from every site (anonymous device cookie), loaded once the static page opens.
+const loadRecent = () => getRecentThumbnails()
+const NO_RECENT: RecentThumbnail[] = []
 
 type Lookup =
   | { status: 'idle' }
@@ -32,7 +39,7 @@ const GENERAL_FAQ = [
   },
   {
     q: 'What do you save?',
-    a: 'For YouTube, the videos you look up (id, title and channel) are kept for this browser so they show under Recent, tied to an anonymous cookie, with no account; you can clear them anytime. For the other sites, we only count how many lookups each site gets, and keep a site’s answer for a few hours by its video or post id so the same link loads faster.',
+    a: 'The links you look up, from any site (the site, the video or post id, a link to it, its title and author), are kept for this browser so they show under Recent, tied to an anonymous cookie, with no account; you can clear them anytime. The images themselves are never kept. We also count how many lookups each site gets, and keep a site’s answer for a few hours by its video or post id so the same link loads faster.',
   },
   {
     q: 'Can I use the thumbnails anywhere?',
@@ -66,7 +73,7 @@ export function ThumbnailTool({
   const [input, setInput] = useState(v ? watchUrl(v) : '')
   const [videoId, setVideoId] = useState<string | null>(v ?? null)
   const [lookup, setLookup] = useState<Lookup>({ status: 'idle' })
-  const { data: recent = NO_VIDEOS, setData: setRecent } = useVisitorData(loadRecent, NO_VIDEOS)
+  const { data: recent = NO_RECENT, setData: setRecent } = useVisitorData(loadRecent, NO_RECENT)
 
   const theme = toolById('youtube').theme
   const ui = SITE_UI[site]
@@ -106,7 +113,15 @@ export function ThumbnailTool({
         onVideo(null)
       }
       lookupThumbnail({ data: { url: otherUrl } })
-        .then((result) => !cancelled && setLookup({ status: 'done', url: otherUrl, result }))
+        .then((result) => {
+          if (cancelled) return
+          setLookup({ status: 'done', url: otherUrl, result })
+          // Remember it under Recent (site, id, link, title and author; never the image addresses).
+          if (result.status === 'ok')
+            saveRecentThumbnail({ data: { link: otherUrl, title: result.title, author: result.author } })
+              .then(setRecent)
+              .catch(() => {})
+        })
         .catch((e: unknown) => {
           if (cancelled) return
           const wait = rateLimitedFor(e)
@@ -117,7 +132,7 @@ export function ThumbnailTool({
       cancelled = true
       clearTimeout(t)
     }
-    // videoId and onVideo only matter at the moment the lookup starts.
+    // videoId, onVideo and setRecent only matter at the moment the lookup starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [otherUrl])
 
@@ -129,20 +144,19 @@ export function ThumbnailTool({
 
   const clearRecent = () => {
     setRecent([])
-    clearRecentVideos().catch(() => {})
+    clearRecentThumbnails().catch(() => {})
   }
 
   const onYouTube = site === 'youtube'
+  const currentLink = target ? thumbnailPageLink(target) : null
   const showYouTube = onYouTube && videoId !== null && (!trimmed || ytId === videoId)
   const shown = !onYouTube && lookup.status !== 'idle' && lookup.url === otherUrl ? lookup : null
   const openLink = (url: string) => (/^https?:\/\//i.test(url) ? url : `https://${url}`)
 
   return (
     <>
-      {/* Tool on the left, recent YouTube videos on the right (desktop); stacked on mobile. */}
-      <div
-        className={`mx-auto max-w-6xl ${onYouTube ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8 lg:[grid-template-areas:"card_side"]' : 'max-w-4xl'}`}
-      >
+      {/* Tool on the left, Recent thumbnails on the right (desktop); stacked on mobile. */}
+      <div className='mx-auto max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8 lg:[grid-template-areas:"card_side"]'>
         <section
           aria-label="Thumbnail"
           className="lg:[grid-area:card] min-w-0 rounded-3xl border border-white/15 bg-slate-900/90 p-6 md:p-6 shadow-[0_0_60px_rgba(239,68,68,0.08)]"
@@ -228,44 +242,65 @@ export function ThumbnailTool({
           )}
         </section>
 
-        {/* Recent YouTube videos (this browser) */}
-        {onYouTube && (
-          <RecentPanel
-            label="Recent thumbnails"
-            emptyHint="Videos you look up will show here for quick access."
-            count={recent.length}
-            onClear={clearRecent}
-            accent={theme.accent}
-            className="lg:[grid-area:side]"
-          >
-            <ul className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-              {recent.map((r) => (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    onClick={() => changeInput(watchUrl(r.id))}
-                    aria-current={r.id === videoId ? 'true' : undefined}
-                    className={`group w-full overflow-hidden rounded-2xl border text-left transition-colors ${
-                      r.id === videoId ? 'border-red-400/60 bg-red-500/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
-                    }`}
-                  >
-                    <img src={thumbUrl(r.id, 'mqdefault')} alt="" loading="lazy" className="aspect-video w-full bg-black object-cover" />
-                    <span className="block p-3">
-                      <span className="line-clamp-2 text-sm font-semibold text-white">{r.title ?? r.id}</span>
-                      <span className="mt-0.5 flex justify-between gap-2 text-xs text-slate-400">
-                        <span className="truncate">{r.channel ?? 'YouTube'}</span>
-                        <TimeAgo iso={r.at} />
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </RecentPanel>
-        )}
+        {/* Recent thumbnails (this browser), from every site */}
+        <RecentPanel
+          label="Recent thumbnails"
+          emptyHint="Thumbnails you look up will show here for quick access."
+          count={recent.length}
+          onClear={clearRecent}
+          accent={theme.accent}
+          className="lg:[grid-area:side]"
+        >
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            {recent.map((r) => (
+              <li key={r.link}>
+                <RecentItem entry={r} current={r.link === currentLink} onOpen={() => changeInput(r.link)} />
+              </li>
+            ))}
+          </ul>
+        </RecentPanel>
       </div>
 
       <Faq accent={theme.accent} items={pageSite ? [...SITE_UI[pageSite].faq, ...GENERAL_FAQ] : [SITES_FAQ, ...GENERAL_FAQ]} />
     </>
+  )
+}
+
+/** One Recent entry: YouTube keeps its own small thumbnail (straight from YouTube); every other site shows its logo, since their image links can expire. */
+function RecentItem({ entry, current, onOpen }: { entry: RecentThumbnail; current: boolean; onOpen: () => void }) {
+  const site = SITE_UI[entry.site]
+  const Icon = site.icon
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-current={current ? 'true' : undefined}
+      className={`flex w-full items-center gap-3 rounded-2xl border p-2 text-left transition-colors ${
+        current ? 'border-red-400/60 bg-red-500/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+      }`}
+    >
+      {entry.site === 'youtube' ? (
+        <img
+          src={thumbUrl(entry.id, 'mqdefault')}
+          alt=""
+          loading="lazy"
+          className="aspect-video w-24 shrink-0 rounded-xl bg-black object-cover"
+        />
+      ) : (
+        <span className={`flex aspect-video w-24 shrink-0 items-center justify-center rounded-xl border ${site.tint}`} aria-hidden="true">
+          <Icon className={`text-2xl ${site.text}`} />
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 text-sm font-semibold text-white">{entry.title ?? `${site.name} post`}</span>
+        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400">
+          <Icon className={`shrink-0 ${site.text}`} aria-label={site.name} role="img" />
+          <span className="min-w-0 flex-1 truncate">{entry.author ?? site.name}</span>
+          <span className="shrink-0">
+            <TimeAgo iso={entry.at} />
+          </span>
+        </span>
+      </span>
+    </button>
   )
 }

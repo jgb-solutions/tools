@@ -55,7 +55,8 @@ export type ThumbnailTarget =
   | { site: 'loom'; id: string }
   | { site: 'streamable'; id: string }
   | { site: 'x'; id: string }
-  | { site: 'kick'; id: string }
+  /** Clips; the channel is only kept to rebuild the link. */
+  | { site: 'kick'; id: string; channel: string }
   /** LinkedIn posts are found by their activity, share or ugcPost number. */
   | { site: 'linkedin'; id: string; kind: 'activity' | 'share' | 'ugcPost' }
   /** Instagram posts, reels and IGTV videos, by their shortcode (all open at /p/<code>/). */
@@ -171,7 +172,7 @@ export function detectThumbnailTarget(input: string): ThumbnailTarget | null {
   if (h === 'kick.com') {
     // kick.com/<channel>/clips/<clip id> or kick.com/<channel>?clip=<clip id>
     const clip = s[1] === 'clips' ? s[2] : s.length === 1 ? url.searchParams.get('clip') : null
-    return KICK_CHANNEL.test(s[0] ?? '') && clip && KICK_CLIP.test(clip) ? { site: 'kick', id: clip } : null
+    return KICK_CHANNEL.test(s[0] ?? '') && clip && KICK_CLIP.test(clip) ? { site: 'kick', id: clip, channel: s[0] } : null
   }
   if (h === 'linkedin.com' || /^[a-z]{2}\.linkedin\.com$/.test(h)) {
     // linkedin.com/posts/<slug>-activity-<id>-<code>, linkedin.com/feed/update/urn:li:<kind>:<id>
@@ -206,6 +207,42 @@ export function detectThumbnailTarget(input: string): ThumbnailTarget | null {
     return null
   }
   return null
+}
+
+/**
+ * A clean link to the video or post, rebuilt from what detectThumbnailTarget found (no tracking
+ * parameters). detectThumbnailTarget(thumbnailPageLink(t)) gives `t` back, so a Recent entry can
+ * look the same video up again through the normal path.
+ */
+export function thumbnailPageLink(t: ThumbnailTarget): string {
+  switch (t.site) {
+    case 'youtube':
+      return `https://www.youtube.com/watch?v=${t.id}`
+    case 'vimeo':
+      return `https://vimeo.com/${t.id}${t.hash ? `/${t.hash}` : ''}`
+    case 'dailymotion':
+      return `https://www.dailymotion.com/video/${t.id}`
+    case 'tiktok':
+      return t.short || !t.user ? (t.shortUrl ?? `https://www.tiktok.com/t/${t.id}/`) : `https://www.tiktok.com/${t.user}/video/${t.id}`
+    case 'pinterest':
+      return t.short ? `https://pin.it/${t.id}` : `https://www.pinterest.com/pin/${t.id}/`
+    case 'bluesky':
+      return `https://bsky.app/profile/${t.actor}/post/${t.rkey}`
+    case 'loom':
+      return `https://www.loom.com/share/${t.id}`
+    case 'streamable':
+      return `https://streamable.com/${t.id}`
+    case 'x':
+      return `https://x.com/i/status/${t.id}`
+    case 'kick':
+      return `https://kick.com/${t.channel}/clips/${t.id}`
+    case 'linkedin':
+      return `https://www.linkedin.com/feed/update/urn:li:${t.kind}:${t.id}/`
+    case 'instagram':
+      return `https://www.instagram.com/p/${t.id}/`
+    case 'facebook':
+      return `https://www.facebook.com/watch/?v=${t.id}`
+  }
 }
 
 /** True when the pasted text looks like a link from a site we don't support yet (for the message). */

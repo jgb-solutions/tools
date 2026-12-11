@@ -14,8 +14,8 @@ test.describe('Thumbnail', () => {
     await expect(page.getByRole('button', { name: 'Site: Vimeo' })).toBeVisible()
     await expect(page.getByLabel('Vimeo link')).toHaveValue('https://vimeo.com/76979871')
     await expect(page.getByRole('alert')).toContainText('Couldn’t fetch this one. Try again later.')
-    // Recent videos are a YouTube feature only.
-    await expect(page.getByRole('complementary', { name: 'Recent thumbnails' })).toHaveCount(0)
+    // A failed lookup is not remembered.
+    await expect(page.getByRole('complementary', { name: 'Recent thumbnails' }).getByRole('listitem')).toHaveCount(0)
   })
 
   test('picking a site changes the hint and the example', async ({ page }) => {

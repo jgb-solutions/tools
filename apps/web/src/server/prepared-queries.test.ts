@@ -21,6 +21,7 @@ await mock.module('@jgb/core/outbound/is-it-down', () => ({ probeSite: async () 
 const { recordUsage } = await import('./record-usage')
 const { ensureDeviceId } = await import('./device')
 const { readToolState, writeToolState } = await import('./tool-state')
+const recent = await import('./recent-thumbnails.server')
 const { checkHistory, clearCheckHistory, runSiteCheck } = await import('./check-site.server')
 const { adminLogin, getAccountInfo, changePassword } = await import('./admin/auth')
 const { readSession, endOtherSessions, loginBlocked, recordFailure } = await import('./admin/session')
@@ -192,5 +193,53 @@ describe('admin sign-in', () => {
     expect(await loginBlocked(req)).toBe(true)
     setSystemTime(new Date('2026-03-03T10:16:00Z'))
     expect(await loginBlocked(req)).toBe(false)
+  })
+})
+
+describe('Recent thumbnails (every site)', () => {
+  test('an old YouTube-only list is read as YouTube entries, then moved over on the first save', async () => {
+    const first = scope()
+    const id = await ensureDeviceId(first)
+    const req = withCookiesFrom(first.resHeaders)
+    await writeToolState(id, 'youtube', 'recent', [{ id: 'dQw4w9WgXcQ', title: 'Old', channel: 'Chan', at: '2026-03-01T10:00:00.000Z' }])
+    expect(await recent.recentThumbnails(req)).toEqual([
+      {
+        site: 'youtube',
+        id: 'dQw4w9WgXcQ',
+        link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        title: 'Old',
+        author: 'Chan',
+        at: '2026-03-01T10:00:00.000Z',
+      },
+    ])
+
+    setSystemTime(new Date('2026-03-02T10:00:00Z'))
+    const list = await recent.saveRecentThumbnail(req, { link: 'https://vimeo.com/76979871?share=copy', title: 'Clip', author: 'Someone' })
+    expect(list.map((e) => [e.site, e.link])).toEqual([
+      ['vimeo', 'https://vimeo.com/76979871'],
+      ['youtube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+    ])
+    expect(await readToolState(id, 'youtube', 'recent')).toEqual([])
+    // The released app's procedures see only the YouTube entries, in their old shape.
+    expect(await recent.recentVideos(req)).toEqual([{ id: 'dQw4w9WgXcQ', title: 'Old', channel: 'Chan', at: '2026-03-01T10:00:00.000Z' }])
+  })
+
+  test('newest first, de-duplicated by link, capped at 12; unsupported links and clearing', async () => {
+    const first = scope()
+    await ensureDeviceId(first)
+    const req = withCookiesFrom(first.resHeaders)
+    for (let i = 0; i < 13; i++)
+      await recent.saveRecentThumbnail(req, { link: `https://streamable.com/clip${i}`, title: null, author: null })
+    let list = await recent.saveRecentThumbnail(req, { link: 'https://streamable.com/clip5', title: 'Again', author: null })
+    expect(list).toHaveLength(12)
+    expect(list[0]).toMatchObject({ site: 'streamable', id: 'clip5', title: 'Again' })
+    expect(list.filter((e) => e.id === 'clip5')).toHaveLength(1)
+
+    list = await recent.saveRecentThumbnail(req, { link: 'https://example.com/not-a-video', title: 'x', author: null })
+    expect(list).toHaveLength(12)
+
+    await recent.clearRecentThumbnails(req)
+    expect(await recent.recentThumbnails(req)).toEqual([])
+    expect(await recent.recentThumbnails(scope())).toEqual([])
   })
 })

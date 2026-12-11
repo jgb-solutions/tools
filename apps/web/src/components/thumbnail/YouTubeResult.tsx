@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { FaCheck, FaDownload, FaExternalLinkAlt } from 'react-icons/fa'
 import { track } from '@/lib/track'
 import { THUMB_SIZES, thumbUrl, watchUrl, type ThumbSize } from '@jgb/core/youtube'
-import type { RecentVideo } from '@jgb/core/api'
-import { saveRecentVideo } from '@/server/tools.functions'
+import type { RecentThumbnail } from '@jgb/core/api'
+import { saveRecentThumbnail } from '@/server/tools.functions'
 
 type VideoInfo = { title: string | null; channel: string | null }
 type SizeState = 'loading' | 'ok' | 'missing'
@@ -30,7 +30,7 @@ async function fetchVideoInfo(id: string, signal: AbortSignal): Promise<VideoInf
  * probed in the browser, downloaded straight from YouTube, and the video remembered in this
  * browser's recent list. (YouTube's images allow it, so they never pass through our server.)
  */
-export function YouTubeResult({ videoId, onRecent }: { videoId: string; onRecent: (recent: RecentVideo[]) => void }) {
+export function YouTubeResult({ videoId, onRecent }: { videoId: string; onRecent: (recent: RecentThumbnail[]) => void }) {
   const [info, setInfo] = useState<VideoInfo | null>(null)
   const [sizes, setSizes] = useState<Record<string, SizeState>>({})
   const [downloading, setDownloading] = useState<string | null>(null)
@@ -47,7 +47,7 @@ export function YouTubeResult({ videoId, onRecent }: { videoId: string; onRecent
       setInfo(result)
       if (savedFor.current === videoId) return
       savedFor.current = videoId
-      saveRecentVideo({ data: { id: videoId, title: result.title, channel: result.channel } })
+      saveRecentThumbnail({ data: { link: watchUrl(videoId), title: result.title, author: result.channel } })
         .then(onRecent)
         .catch(() => {})
     })

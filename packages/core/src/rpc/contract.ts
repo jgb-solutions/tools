@@ -9,7 +9,9 @@ import {
   PushRegisterSchema,
   PushTokenSchema,
   RecentLinkSchema,
+  RecentThumbnailSchema,
   RecentVideoSchema,
+  SaveThumbnailSchema,
   SaveVideoSchema,
   ThumbnailImageInputSchema,
   ThumbnailResultSchema,
@@ -73,6 +75,13 @@ export const contract = {
     lookup: rateLimited.input(z.object({ url: UrlInputSchema })).output(ThumbnailResultSchema),
     /** Download one thumbnail through our server (only from the supported sites' image hosts), named for saving. */
     image: rateLimited.input(ThumbnailImageInputSchema).output(z.instanceof(File)),
+    /** This device's Recent thumbnails, from every site (newest first, at most 12). */
+    recent: {
+      list: oc.output(z.array(RecentThumbnailSchema)),
+      /** Remember a looked-up link (newest first, de-duplicated). A link from an unsupported site is ignored. */
+      save: rateLimited.input(SaveThumbnailSchema).output(z.array(RecentThumbnailSchema)),
+      clear: oc.output(z.void()),
+    },
   },
   myIp: {
     /** The caller's IP address and approximate location, computed per request and never stored. */

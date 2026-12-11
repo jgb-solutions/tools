@@ -6,11 +6,18 @@ import { checkHistory, clearCheckHistory, runSiteCheck } from '../check-site.ser
 import { logErrorReports } from '../errors.server'
 import { clearRecentLinks, recentLinks, runLinkPreview } from '../link-preview.server'
 import { readMyIp } from '../my-ip.server'
+import {
+  clearRecentThumbnails,
+  clearRecentVideos,
+  recentThumbnails,
+  recentVideos,
+  saveRecentThumbnail,
+  saveRecentVideo,
+} from '../recent-thumbnails.server'
 import { registerPushDevice, unregisterPushDevice } from '../push.server'
 import { limiters, rateLimitKey } from '../rate-limit'
 import { downloadThumbnail, runThumbnailLookup } from '../thumbnail.server'
 import { trackUsageEvent } from '../usage.server'
-import { clearRecentVideos, recentVideos, saveRecentVideo } from '../youtube.server'
 import { adminRouter } from './admin'
 import { requestScope, type RpcContext } from './context'
 
@@ -59,6 +66,11 @@ export const toolsRouter = tools.router({
   thumbnail: {
     lookup: tools.thumbnail.lookup.use(limit('thumbnail')).handler(({ context, input }) => runThumbnailLookup(context.req, input.url)),
     image: tools.thumbnail.image.use(limit('thumbnailImage')).handler(({ context, input }) => downloadThumbnail(context.req, input)),
+    recent: {
+      list: tools.thumbnail.recent.list.handler(({ context }) => recentThumbnails(context.req)),
+      save: tools.thumbnail.recent.save.use(limit('youtube')).handler(({ context, input }) => saveRecentThumbnail(context.req, input)),
+      clear: tools.thumbnail.recent.clear.handler(({ context }) => clearRecentThumbnails(context.req)),
+    },
   },
   myIp: {
     get: tools.myIp.get.handler(({ context }) => readMyIp(context.req)),
