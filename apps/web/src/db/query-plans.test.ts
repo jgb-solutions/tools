@@ -31,6 +31,8 @@ beforeAll(async () => {
   await client.execute(`insert into push_devices (id, token, locale, platform, created_at, seen_at) values ${phones.join(',')}`)
   const tickets = Array.from({ length: 300 }, (_, i) => `('k${i}', 'p${String(i).padStart(3, '0')}', ${i * 1000})`)
   await client.execute(`insert into push_tickets (id, device_id, sent_at) values ${tickets.join(',')}`)
+  const states = Array.from({ length: 40 }, (_, i) => `('d${i % 20}', '${i < 20 ? 'thumbnail' : 'youtube'}', 'recent', '[]', 0)`)
+  await client.execute(`insert into tool_state (device_id, tool, key, value, updated_at) values ${states.join(',')}`)
   await client.execute('analyze')
 })
 
@@ -64,6 +66,11 @@ describe('query plans', () => {
     const p = await plan("select url, max(checked_at) from site_checks where device_id = 'd3' group by url order by 2 desc limit 8")
     expect(p).toContain('site_checks_device_checked_idx')
     expect(p).not.toMatch(/SCAN site_checks(?! USING)/)
+  })
+
+  test("Thumbnail: a device's Recent list (newest first inside it) is one primary-key lookup", async () => {
+    const p = await plan("select value from tool_state where device_id = 'd3' and tool = 'thumbnail' and key = 'recent'")
+    expect(p).toContain('USING INDEX sqlite_autoindex_tool_state_1 (device_id=? AND tool=? AND key=?)')
   })
 
   test('push cron: phones are paged by id from the primary key', async () => {

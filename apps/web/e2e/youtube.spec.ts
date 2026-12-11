@@ -102,6 +102,36 @@ test.describe('Thumbnail: YouTube', () => {
     await expect(recent.getByRole('listitem')).toHaveCount(0)
   })
 
+  test("Recent lists lookups from every site, with each site's icon, and reopens them", async ({ page }) => {
+    await page.getByLabel('YouTube link').fill(HD)
+    const recent = page.getByRole('complementary', { name: 'Recent thumbnails' })
+    await expect(recent.getByRole('listitem')).toHaveCount(1)
+    // Other sites' lookups call the site itself (never in CI), so save them the way a lookup does,
+    // through the RPC API with this browser's device cookie.
+    for (const [link, title] of [
+      ['https://vimeo.com/76979871?share=copy', 'A Vimeo clip'],
+      ['https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l', null],
+    ] as const) {
+      const res = await page.request.post(`${BASE_URL}/api/rpc/thumbnail/recent/save`, { data: { json: { link, title, author: null } } })
+      expect(res.ok()).toBe(true)
+    }
+
+    await open(page, '/thumbnail')
+    const items = recent.getByRole('listitem')
+    await expect(items).toHaveCount(3)
+    await expect(items.nth(0)).toContainText('Bluesky post')
+    await expect(items.nth(0).getByRole('img', { name: 'Bluesky' })).toBeVisible()
+    await expect(items.nth(1)).toContainText('A Vimeo clip')
+    await expect(items.nth(2)).toContainText('Never Gonna Give You Up')
+
+    // Reopening runs the normal lookup (kept off the network here).
+    await page.route('**/_serverFn/**', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()))
+    await recent.getByRole('button', { name: /A Vimeo clip/ }).click()
+    await expect(page.getByRole('button', { name: 'Site: Vimeo' })).toBeVisible()
+    await expect(page.getByLabel('Vimeo link')).toHaveValue('https://vimeo.com/76979871')
+    await expect(recent.getByRole('button', { name: /A Vimeo clip/ })).toHaveAttribute('aria-current', 'true')
+  })
+
   test('shared ?v= links open straight to the video, on the YouTube page and on /thumbnail', async ({ page }) => {
     await open(page, `/thumbnail/youtube?v=${HD}`)
     await expect(page.getByRole('heading', { name: 'Never Gonna Give You Up' })).toBeVisible()

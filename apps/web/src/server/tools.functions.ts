@@ -38,12 +38,12 @@ export const downloadThumbnail = createServerFn({ method: 'POST' })
     })
   })
 
-// Thumbnail: YouTube's recent list (this browser)
-export const getRecentVideos = createServerFn({ method: 'GET' }).handler(() => rpc.youtube.recent.list())
-export const saveRecentVideo = createServerFn({ method: 'POST' })
-  .validator((data: Input['youtube']['recent']['save']) => data)
-  .handler(({ data }) => rpc.youtube.recent.save(data))
-export const clearRecentVideos = createServerFn({ method: 'POST' }).handler(() => rpc.youtube.recent.clear())
+// Thumbnail: this browser's Recent list (every site)
+export const getRecentThumbnails = createServerFn({ method: 'GET' }).handler(() => rpc.thumbnail.recent.list())
+export const saveRecentThumbnail = createServerFn({ method: 'POST' })
+  .validator((data: Input['thumbnail']['recent']['save']) => data)
+  .handler(({ data }) => rpc.thumbnail.recent.save(data))
+export const clearRecentThumbnails = createServerFn({ method: 'POST' }).handler(() => rpc.thumbnail.recent.clear())
 
 // What's My IP
 export const getMyIp = createServerFn({ method: 'GET' }).handler(() => rpc.myIp.get())

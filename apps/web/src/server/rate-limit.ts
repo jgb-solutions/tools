@@ -32,7 +32,7 @@ export const limiters = {
   ]),
   /** Anonymous usage events. */
   usage: new DatabaseRateLimiter([{ limit: 60, windowSec: 60 }]),
-  /** YouTube thumbnail lookups saved to this browser's recent list. */
+  /** Thumbnail lookups saved to this browser's Recent list (any site; the key keeps its old name). */
   youtube: new DatabaseRateLimiter([{ limit: 30, windowSec: 60 }]),
   /** Thumbnail lookups: each one calls the video site's API (results are cached). */
   thumbnail: new DatabaseRateLimiter([

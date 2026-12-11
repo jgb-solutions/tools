@@ -98,7 +98,7 @@ export const es: Record<ToolId, GuideSource> = {
         app: 'Toca el botón de copiar para pegar el enlace de la imagen en otro sitio.',
       },
       {
-        web: 'Tus videos de YouTube recientes aparecen a la derecha para acceder rápido.',
+        web: 'Tus búsquedas recientes, de todos los sitios, aparecen en «Recientes» para acceder rápido.',
         app: 'Tus videos recientes aparecen debajo para acceder rápido.',
       },
     ],

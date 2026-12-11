@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'bun:test'
-import { detectThumbnailTarget, isThumbnailImageHost, thumbnailFileName, thumbnailSiteForImageHost } from './thumbnail-sites'
+import {
+  detectThumbnailTarget,
+  isThumbnailImageHost,
+  thumbnailFileName,
+  thumbnailPageLink,
+  thumbnailSiteForImageHost,
+} from './thumbnail-sites'
 
 describe('detectThumbnailTarget', () => {
   it.each([
@@ -40,8 +46,8 @@ describe('detectThumbnailTarget', () => {
     ['https://x.com/elonmusk/status/1585341984679469056', { site: 'x', id: '1585341984679469056' }],
     ['https://twitter.com/elonmusk/status/1585341984679469056/photo/1?s=20', { site: 'x', id: '1585341984679469056' }],
     ['https://x.com/i/web/status/1585341984679469056', { site: 'x', id: '1585341984679469056' }],
-    ['https://kick.com/xqc/clips/clip_01H811MXG4FBR62FXPE1AXABDH', { site: 'kick', id: 'clip_01H811MXG4FBR62FXPE1AXABDH' }],
-    ['https://kick.com/xqc?clip=clip_01H811MXG4FBR62FXPE1AXABDH', { site: 'kick', id: 'clip_01H811MXG4FBR62FXPE1AXABDH' }],
+    ['https://kick.com/xqc/clips/clip_01H811MXG4FBR62FXPE1AXABDH', { site: 'kick', id: 'clip_01H811MXG4FBR62FXPE1AXABDH', channel: 'xqc' }],
+    ['https://kick.com/xqc?clip=clip_01H811MXG4FBR62FXPE1AXABDH', { site: 'kick', id: 'clip_01H811MXG4FBR62FXPE1AXABDH', channel: 'xqc' }],
     [
       'https://www.linkedin.com/posts/microsoft_how-to-transform-activity-7120309466125807618-8E0D?utm_source=share',
       { site: 'linkedin', id: '7120309466125807618', kind: 'activity' },
@@ -161,5 +167,35 @@ describe('thumbnailFileName', () => {
     expect(thumbnailFileName('youtube', 'dQw4w9WgXcQ', 1280, 720)).toBe('youtube-dQw4w9WgXcQ-1280x720.jpg')
     expect(thumbnailFileName('vimeo', '76979871', null, null, 'webp')).toBe('vimeo-76979871.webp')
     expect(thumbnailFileName('tiktok', '../../etc/passwd', null, null)).toBe('tiktok-etcpasswd.jpg')
+  })
+})
+
+describe('thumbnailPageLink', () => {
+  it.each([
+    'https://youtu.be/dQw4w9WgXcQ?si=abc',
+    'https://vimeo.com/76979871',
+    'https://player.vimeo.com/video/76979871?h=abc123def4',
+    'https://www.dailymotion.com/video/x7tgad0_some-title',
+    'https://www.tiktok.com/@scout2015/video/6718335390845095173?lang=en',
+    'https://www.tiktok.com/@scout2015/photo/6718335390845095173',
+    'https://vm.tiktok.com/ZMabc123/',
+    'https://www.tiktok.com/t/ZTabc123/',
+    'https://fr.pinterest.com/pin/99360735500167749/',
+    'https://pin.it/4abcDEF',
+    'https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l',
+    'https://www.loom.com/share/0281766fa2d04bb788eaf19e65135184?sid=1',
+    'https://streamable.com/e/moo',
+    'https://twitter.com/elonmusk/status/1585341984679469056/photo/1?s=20',
+    'https://kick.com/xqc?clip=clip_01H811MXG4FBR62FXPE1AXABDH',
+    'https://www.linkedin.com/posts/microsoft_how-to-transform-activity-7120309466125807618-8E0D?utm_source=share',
+    'https://www.linkedin.com/embed/feed/update/urn%3Ali%3Ashare%3A7120309466125807618',
+    'https://www.instagram.com/nyledimarco/reel/DXFV3PEiBET/?igsh=abc',
+    'https://www.facebook.com/reel/977703641454654',
+    'https://www.facebook.com/somepage/videos/a-title/977703641454654/',
+  ])('rebuilds a link that finds the same post: %s', (input) => {
+    const target = detectThumbnailTarget(input)!
+    const link = thumbnailPageLink(target)
+    expect(link).not.toContain('?si=')
+    expect(detectThumbnailTarget(link)).toEqual(target)
   })
 })

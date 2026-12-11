@@ -115,7 +115,7 @@ export const GUIDES: Record<ToolId, GuideSource> = {
     tips: [
       { web: 'Use “Copy URL” to paste the image link somewhere else.', app: 'Tap the copy button to paste the image link somewhere else.' },
       {
-        web: 'Your recent YouTube videos show on the right for quick access.',
+        web: 'Your recent lookups, from every site, show under Recent for quick access.',
         app: 'Your recent videos are listed below for quick access.',
       },
     ],

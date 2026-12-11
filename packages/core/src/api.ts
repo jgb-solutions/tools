@@ -174,6 +174,28 @@ export const ThumbnailResultSchema = z.discriminatedUnion('status', [
 ])
 export type ThumbnailResult = z.infer<typeof ThumbnailResultSchema>
 
+/**
+ * One entry of this browser's Recent thumbnails (any site). Only the site, the video or post id, a
+ * clean link to it (to look it up again), its title and author: never an image address, since some
+ * sites' image links expire.
+ */
+export const RecentThumbnailSchema = z.object({
+  site: ThumbnailSiteSchema,
+  id: z.string(),
+  link: z.string(),
+  title: z.string().nullable(),
+  author: z.string().nullable(),
+  at: z.string(),
+})
+export type RecentThumbnail = z.infer<typeof RecentThumbnailSchema>
+
+/** Remember a looked-up link; the server finds the site and id in it and rebuilds a clean link. */
+export const SaveThumbnailSchema = z.object({
+  link: z.string().trim().min(1).max(2048),
+  title: optionalText(200),
+  author: optionalText(120),
+})
+
 export const ThumbnailImageInputSchema = z.object({
   url: z.string().trim().max(2048),
   /** File name for the download; cleaned on the server. */
