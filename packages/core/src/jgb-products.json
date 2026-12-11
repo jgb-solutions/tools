@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "products": [
+    {
+      "id": "jgb-tools",
+      "name": "JGB Tools",
+      "tagline": "Free tools for everyday tasks",
+      "url": "https://tools.jgb.solutions/",
+      "kind": "web-app",
+      "category": "Tools",
+      "icon": "https://jgb.solutions/assets/images/products/jgb-tools.svg"
+    },
+    {
+      "id": "cinetta",
+      "name": "Cinetta",
+      "tagline": "Where to watch any title",
+      "url": "https://cinetta.app/",
+      "kind": "web-app",
+      "category": "Entertainment",
+      "icon": "https://jgb.solutions/assets/images/products/cinetta.svg"
+    },
+    {
+      "id": "musivo",
+      "name": "Musivo",
+      "tagline": "Any song, artist or album",
+      "url": "https://musivo.app/",
+      "kind": "web-app",
+      "category": "Entertainment",
+      "icon": "https://jgb.solutions/assets/images/products/musivo.svg"
+    },
+    {
+      "id": "on-air",
+      "name": "OnAir",
+      "tagline": "Live TV, radio and podcasts",
+      "url": "https://on-air.jgb.solutions/",
+      "kind": "web-app",
+      "category": "Entertainment",
+      "icon": "https://jgb.solutions/assets/images/products/on-air.svg"
+    },
+    {
+      "id": "street-brawl",
+      "name": "Dojo Rivals",
+      "tagline": "A free browser fighting game",
+      "url": "https://dojorivals.jgb.solutions/",
+      "kind": "game",
+      "category": "Games",
+      "icon": "https://jgb.solutions/assets/images/products/dojo-rivals.svg"
+    },
+    {
+      "id": "domino-club",
+      "name": "Domino Club",
+      "tagline": "Live dominoes with friends",
+      "url": "https://domino.jgb.solutions/",
+      "kind": "game",
+      "category": "Games",
+      "icon": "https://jgb.solutions/assets/images/products/domino-club.svg"
+    },
+    {
+      "id": "api-playground",
+      "name": "API Playground",
+      "tagline": "Explore and design APIs",
+      "url": "https://playground.jgb.solutions/",
+      "kind": "web-app",
+      "category": "Tools",
+      "icon": "https://jgb.solutions/assets/images/products/api-playground.svg"
+    },
+    {
+      "id": "emojiverse",
+      "name": "Emojiverse",
+      "tagline": "Every emoji, with its meaning",
+      "url": "https://emojiverse.jgb.solutions/",
+      "kind": "web-app",
+      "category": "Tools",
+      "icon": "https://jgb.solutions/assets/images/products/emojiverse.svg"
+    },
+    {
+      "id": "top-facts",
+      "name": "Top Facts",
+      "tagline": "Top 10 lists from real data",
+      "url": "https://top-facts.jgb.solutions/",
+      "kind": "media",
+      "category": "Reference",
+      "icon": "https://jgb.solutions/assets/images/products/top-facts.svg"
+    },
+    {
+      "id": "techtalk",
+      "name": "Tech Talk",
+      "tagline": "Haitian Creole tech podcast",
+      "url": "https://techtalk.jgb.solutions/",
+      "kind": "media",
+      "category": "Podcasts",
+      "icon": "https://jgb.solutions/assets/images/products/techtalk.png"
+    }
+  ]
+}

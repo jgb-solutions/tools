@@ -1,0 +1,41 @@
+# dependencies
+node_modules
+
+# build output
+.tanstack
+dist
+.output
+tsconfig.tsbuildinfo
+
+# env (wrangler also reads .dev.vars for local secrets)
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# credentials
+*.pem
+*firebase-adminsdk*.json
+
+# misc
+.DS_Store
+*.log
+
+# local Workers state (dev D1 database, E2E database) and wrangler's cache
+.wrangler
+# the old PGlite dev database (before the move to D1)
+.pglite
+
+# Playwright
+test-results
+playwright-report
+blob-report
+
+# Turborepo
+.turbo
+
+# Local git worktrees
+.worktrees/
+
+# Throwaway end-to-end test databases
+**/.e2e-data/

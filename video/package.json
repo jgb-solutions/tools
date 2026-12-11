@@ -1,0 +1,25 @@
+{
+  "name": "@jgb/video",
+  "private": true,
+  "type": "module",
+  "description": "JGB Tools promo video (Remotion). Standalone, not part of the workspace, so the website build never installs it.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Promo out/jgb-tools-promo.mp4",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.532",
+    "@remotion/google-fonts": "4.0.532",
+    "@remotion/paths": "4.0.532",
+    "@remotion/transitions": "4.0.532",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-icons": "5.7.0",
+    "remotion": "4.0.532"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "6.0.3"
+  }
+}

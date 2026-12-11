@@ -1,0 +1,5 @@
+# google-services.json is not committed: builds get it by path (GOOGLE_SERVICES_JSON), `eas update` runs without it.
+# Leaving it out of the fingerprint keeps both on the same runtime version. The `**/` matters: on a local EAS build the file sits outside the build folder.
+**/eas-environment-secrets/**
+**/google-services.json
+**/GOOGLE_SERVICES_JSON

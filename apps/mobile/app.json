@@ -1,0 +1,128 @@
+{
+  "expo": {
+    "name": "Tools",
+    "slug": "jgb-tools",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "solutions.jgb.tools",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#050708",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "solutions.jgb.tools",
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-image",
+      "expo-sharing",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": ["en", "fr", "es"],
+            "android": ["en", "fr", "es"]
+          }
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "microphonePermission": false,
+          "photosPermission": "Tools needs access to your photos so you can choose images to compress. They never leave your device.",
+          "cameraPermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Tools uses the camera only to scan QR codes, after you tap Use camera. The picture stays on your phone.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#020617",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#F7961D",
+          "defaultChannel": "news",
+          "enableBackgroundRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }"
+          }
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true,
+          "userTrackingUsageDescription": "This lets Tools show ads that are more relevant to you."
+        }
+      ]
+    ],
+    "locales": {
+      "fr": "./languages/fr.json",
+      "es": "./languages/es.json"
+    },
+    "scheme": "jgbtools",
+    "backgroundColor": "#020617",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "owner": "jgb-solutions",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8283bef5-b7f2-476a-a2ed-392b0588b3e9"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8283bef5-b7f2-476a-a2ed-392b0588b3e9"
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    }
+  }
+}

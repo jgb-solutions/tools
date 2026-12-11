@@ -1,0 +1,30 @@
+{
+  "name": "jgb-tools",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "audit": "bun audit --audit-level=high --ignore=GHSA-37g9-w4hg-h9qr",
+    "dev": "turbo run dev --filter=@jgb/web",
+    "dev:mobile": "bun --cwd apps/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e --filter=@jgb/web",
+    "check:unused": "turbo run check:unused",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "postinstall": "bun scripts/sync-skills.ts",
+    "skills:sync": "bun scripts/sync-skills.ts"
+  },
+  "devDependencies": {
+    "turbo": "2.11.13"
+  },
+  "overrides": {
+    "decode-uri-component": "0.5.1"
+  }
+}

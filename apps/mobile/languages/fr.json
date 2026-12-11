@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Tools",
+    "NSPhotoLibraryUsageDescription": "Tools a besoin d’accéder à vos photos pour que vous puissiez choisir les images à compresser. Elles ne quittent jamais votre appareil.",
+    "NSUserTrackingUsageDescription": "Cela permet à Tools d’afficher des annonces plus pertinentes pour vous."
+  },
+  "android": {
+    "app_name": "Tools"
+  }
+}

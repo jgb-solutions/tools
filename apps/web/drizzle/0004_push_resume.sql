@@ -1,0 +1,1 @@
+ALTER TABLE `push_rounds` ADD `resume_after` text;

@@ -1,0 +1,59 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "jgb-tools",
+  "compatibility_date": "2026-10-01",
+  // Node built-ins (crypto, dns, net) and process.env filled from vars and secrets.
+  "compatibility_flags": ["nodejs_compat"],
+  // Our server entry (src/server.ts): location headers, the per-request CSP nonce, security
+  // headers, and the TanStack Start handler.
+  "main": "./src/server.ts",
+  "assets": {
+    "binding": "ASSETS",
+    // Pages are prerendered HTML files. They go through the Worker so each one gets a fresh CSP
+    // nonce; scripts, styles, images and other files are served directly (no Worker run).
+    // (Files at the root are listed one by one: a "/*.*" pattern would also catch pages like
+    // /admin/tools/is-it-down/domains/example.com.)
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/og/*",
+      "!/jgb-products/*",
+      "!/favicon.ico",
+      "!/favicon.svg",
+      "!/logo.svg",
+      "!/apple-touch-icon.png",
+      "!/icon-192.png",
+      "!/icon-512.png",
+      "!/icon-maskable-512.png",
+      "!/site.webmanifest",
+      "!/robots.txt",
+      "!/ads.txt",
+      "!/7bb6fa19079b127e2cd7f1cd3a8cc411.txt",
+    ],
+  },
+  // Server errors, logs and traces (Workers Logs). Browser and app errors are logged here too,
+  // through the reportErrors procedure.
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  // Spending guard (Workers Paid): a runaway request is stopped instead of billed.
+  "limits": { "cpu_ms": 10000, "subrequests": 200 },
+  // The app's push notes (src/server/push-round.server.ts): once a day, 15:00 UTC (morning in the Americas, afternoon in Europe).
+  "triggers": { "crons": ["0 15 * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jgb-tools",
+      "database_id": "c8a8f4ce-9930-4bc7-8c8c-5da191aa0b30",
+      "migrations_dir": "drizzle",
+    },
+  ],
+  // Cloudflare Access on /admin (src/server/admin-access.ts checks its token in the Worker too). Not
+  // secrets: the team's public keys verify the token. One Access app covers tools.jgb.solutions/admin*.
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "jgb-solutions.cloudflareaccess.com",
+    "ACCESS_AUD": "ee16b090ebec8a2888598aa0e52a426512f8a49260537104885ecd4f4b89c1a2",
+  },
+  // The site's address. Cloudflare creates and manages the DNS record for a custom domain.
+  "routes": [{ "pattern": "tools.jgb.solutions", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": true,
+}

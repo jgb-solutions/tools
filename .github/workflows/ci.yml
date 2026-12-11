@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job token reads the code, and the pull request's file list (for the Markdown-only check below).
+permissions:
+  contents: read
+  pull-requests: read
+
+# A newer push to the same pull request cancels the run still going; runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+      # Pull requests that only change Markdown skip the browser tests (e2e).
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            code:
+              - '!**/*.md'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      # Known vulnerabilities (high and critical) in any installed package fail the build.
+      - run: bun run audit
+      # Turborepo runs each task in every workspace that has it: apps/web, apps/mobile, packages/core.
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run check:unused
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run build
+      # Gzipped JS per prerendered page against its budget (apps/web/scripts/check-bundle.ts).
+      - run: bun run check:bundle
+        working-directory: apps/web
+      # No .wasm and no browser-only library (ZXing) in the Worker (apps/web/scripts/check-worker-bundle.ts).
+      - run: bun run check:worker-bundle
+        working-directory: apps/web
+
+  e2e:
+    # After check passes (a failing check doesn't spend browser-test minutes), and only when code changed.
+    needs: check
+    if: needs.check.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
+        working-directory: apps/web
+      # Self-contained: the build in local workerd, a fresh local D1 database, a local target server;
+      # no Cloudflare account, secrets or network needed.
+      - run: bun run test:e2e
+        working-directory: apps/web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7

@@ -1,0 +1,9 @@
+[install]
+# Expo/Metro and the web build expect a classic hoisted node_modules layout.
+linker = "hoisted"
+# Never install a version published less than
+# 3 days ago, so a broken release has time to be noticed and pulled first.
+minimumReleaseAge = 259200
+# Our own packages, published only from their repos' GitHub Actions with npm provenance (as in
+# the public starter): their fixes land at once. Bun matches exact names only, so list each one.
+minimumReleaseAgeExcludes = ["@jgb-solutions/kit"]

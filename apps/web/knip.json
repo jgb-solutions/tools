@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["src/client.tsx", "src/start.ts", "e2e/target-server.ts", "scripts/*.ts"],
+  "ignoreDependencies": ["cloudflare"],
+  "ignoreExportsUsedInFile": true
+}

@@ -1,0 +1,36 @@
+# AI search and user-fetch bots: welcome, so our pages show up in AI answers and open when
+# someone asks for them in ChatGPT, Claude or Perplexity.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin
+
+# AI training crawlers: not allowed.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
+Disallow: /
+
+# SEO tools: they send no visitors.
+User-agent: AhrefsBot
+User-agent: AhrefsSiteAudit
+User-agent: SemrushBot
+User-agent: SiteAuditBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: BLEXBot
+User-agent: DataForSeoBot
+User-agent: Barkrowler
+User-agent: serpstatbot
+Disallow: /
+
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://tools.jgb.solutions/sitemap.xml

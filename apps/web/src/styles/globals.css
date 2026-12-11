@@ -1,0 +1,542 @@
+@import 'tailwindcss';
+/* Theme: the colors the site uses from what was daisyUI's "night" theme (daisyUI was removed). */
+@theme {
+  --color-base-100: oklch(20.768% 0.039 265.754);
+  --color-base-200: oklch(19.314% 0.037 265.754);
+  --color-base-content: oklch(84.153% 0.007 265.754);
+  --color-primary: oklch(75.351% 0.138 232.661);
+  --color-secondary: oklch(68.011% 0.158 276.934);
+  --color-success: oklch(78.452% 0.132 181.911);
+  --color-success-content: oklch(15.69% 0.026 181.911);
+}
+
+/* Custom CSS variables */
+:root {
+  --color-tealGreen: #128c7e;
+  --color-tealGreenDark: #075e54;
+  --color-lightGreen: #25d366;
+  --color-whatsappBlue: #34b7f1;
+  --color-facebook: #1877f2;
+  --color-twitter: #1da1f2;
+  --color-whatsapp: #25d366;
+  --color-telegram: #0088cc;
+}
+
+@layer base {
+  /* Everything clickable shows a pointer (Tailwind v4's preflight resets buttons to the default arrow). */
+  a[href],
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='option'],
+  summary,
+  select:not(:disabled),
+  label[for],
+  label:has(> input:is([type='checkbox'], [type='radio'], [type='file']):not(:disabled)),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='submit']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    /* Near-black base: page gradients use translucent mid-stops, and base-100 (a mid slate)
+       showing through them made every page look washed out. */
+    background-color: var(--color-slate-950);
+    max-width: 100vw;
+    overflow-x: hidden;
+    min-height: 100%;
+  }
+
+  body {
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      Arial,
+      'Noto Sans',
+      'Apple Color Emoji',
+      'Segoe UI Emoji';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Better default focus styles (keyboard-only). */
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, currentColor 55%, transparent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-whatsappBlue) 30%, transparent);
+  }
+}
+
+@layer utilities {
+  /* Used on the home page title. */
+  @keyframes gradient-pan {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .animate-gradient {
+    animation: gradient-pan 7s ease-in-out infinite;
+  }
+
+  /* Minimal replacements for tailwindcss-animate classes used in routes. */
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .animate-in {
+    animation: enter 220ms ease-out both;
+  }
+
+  /* The 404 page (components/NotFound.tsx): a pegboard wall of tools, one hook empty. */
+  .nf-wall {
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 1.5rem;
+    padding: 1.75rem 0.75rem;
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 0.14) 1.5px, transparent 2px) 0 0 / 1.5rem 1.5rem,
+      rgb(15 23 42 / 0.85);
+  }
+  /* The empty place: its "404" tag swings on the hook. */
+  .nf-missing {
+    transform-origin: 50% -0.5rem;
+    animation: nf-swing 3.2s ease-in-out infinite;
+  }
+  @keyframes nf-swing {
+    0%,
+    100% {
+      rotate: -5deg;
+    }
+    50% {
+      rotate: 5deg;
+    }
+  }
+
+  .fade-in {
+    /* kept for compatibility with existing class lists */
+  }
+
+  .zoom-in {
+    /* kept for compatibility with existing class lists */
+  }
+}
+
+/* Respect users who ask for less motion: stop decorative animations and transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Unlayered on purpose so it also beats component styles (e.g. .btn sets cursor: pointer). */
+button:disabled,
+[aria-disabled='true'],
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
+}
+
+/*
+ * Form controls and buttons. These replace the daisyUI components the site used (btn, input,
+ * select, textarea, checkbox, toggle, range) with the same look, resolved to the night theme's
+ * values. They live in the components layer, so Tailwind utilities on an element still win.
+ */
+@layer base {
+  :root {
+    color-scheme: dark;
+    background-color: var(--color-base-100);
+    color: var(--color-base-content);
+    scrollbar-color: color-mix(in oklch, currentColor 35%, #0000) #0000;
+  }
+}
+
+@layer components {
+  /* A sideways list without a scrollbar: it still scrolls by swipe, trackpad and
+     keyboard, snaps to its items, and its ‹ › arrows sit at the right (ToolFilterBar). Same as
+     the starter's ScrollRow. */
+  .scroll-row {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    /* Room for a focused pill's ring, which the scrolling box would clip. */
+    margin: -4px;
+    padding: 4px;
+    scroll-padding-inline: 4px;
+  }
+  /* The side with more to see fades out, so a cut pill reads as "more this way". */
+  .scroll-row[data-fade='end'] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .scroll-row[data-fade='start'] {
+    mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+  }
+  .scroll-row[data-fade='both'] {
+    mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-row > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 2.5rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-base-200);
+    border-radius: 0.5rem;
+    background-color: var(--color-base-200);
+    color: var(--color-base-content);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    vertical-align: middle;
+    outline-offset: 2px;
+    outline-color: var(--color-base-content);
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: 0.2s;
+    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      background-color: color-mix(in oklab, var(--color-base-200), #000 7%);
+    }
+  }
+  .btn:active {
+    translate: 0 0.5px;
+  }
+  .btn:focus-visible {
+    isolation: isolate;
+    outline-width: 2px;
+    outline-style: solid;
+  }
+  .btn:is(:disabled, [disabled], [aria-disabled='true']) {
+    pointer-events: none;
+    border-color: #0000;
+    background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+    color: color-mix(in oklch, var(--color-base-content) 20%, #0000);
+  }
+  .btn-sm {
+    height: 2rem;
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+  }
+  .btn-ghost {
+    border-color: #0000;
+    background-color: #0000;
+  }
+  .btn-square {
+    width: 2.5rem;
+    padding-inline: 0;
+  }
+  .btn-sm.btn-square {
+    width: 2rem;
+  }
+
+  .input,
+  .select,
+  .textarea {
+    appearance: none;
+    flex-shrink: 1;
+    width: clamp(3rem, 20rem, 100%);
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 20%, #0000);
+    border-radius: 0.5rem;
+    background-color: var(--color-base-100);
+    font-size: 0.875rem;
+    vertical-align: middle;
+    touch-action: manipulation;
+  }
+  .input,
+  .select {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 2.5rem;
+    white-space: nowrap;
+  }
+  .input {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    cursor: text;
+  }
+  /* A button styled as a field (the site and country pickers) is still a button. */
+  button.input:not(:disabled) {
+    cursor: pointer;
+  }
+  .input-sm {
+    height: 2rem;
+    font-size: 0.75rem;
+  }
+  .select {
+    gap: 0.375rem;
+    overflow: hidden;
+    padding-inline: 0.75rem 1.75rem;
+    text-overflow: ellipsis;
+    /* The chevron */
+    background-image: linear-gradient(45deg, #0000 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, #0000 50%);
+    background-position:
+      calc(100% - 20px) calc(1px + 50%),
+      calc(100% - 16.1px) calc(1px + 50%);
+    background-repeat: no-repeat;
+    background-size:
+      4px 4px,
+      4px 4px;
+  }
+  .textarea {
+    min-height: 5rem;
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+  .input:focus,
+  .input:focus-within,
+  .select:focus,
+  .textarea:focus {
+    border-color: var(--color-base-content);
+    outline: 2px solid var(--color-base-content);
+    outline-offset: 2px;
+  }
+  .textarea:focus {
+    isolation: isolate;
+  }
+  .input:is(:disabled, [disabled]),
+  .select:is(:disabled, [disabled]),
+  .textarea:is(:disabled, [disabled]) {
+    cursor: not-allowed;
+    border-color: var(--color-base-200);
+    background-color: var(--color-base-200);
+    color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+  }
+
+  .checkbox {
+    --size: 1.5rem;
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--size);
+    height: var(--size);
+    padding: 0.25rem;
+    appearance: none;
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 20%, #0000);
+    border-radius: 1rem;
+    color: var(--color-base-content);
+    vertical-align: middle;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .checkbox::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: currentColor;
+    opacity: 0;
+    rotate: 45deg;
+    clip-path: polygon(20% 100%, 20% 80%, 50% 80%, 50% 80%, 70% 80%, 70% 100%);
+    transition:
+      clip-path 0.3s 0.1s,
+      opacity 0.1s 0.1s,
+      rotate 0.3s 0.1s,
+      translate 0.3s 0.1s;
+  }
+  .checkbox:checked::before {
+    opacity: 1;
+    translate: 3.5% -7%;
+    clip-path: polygon(20% 100%, 20% 80%, 50% 80%, 50% 0%, 70% 0%, 70% 100%);
+  }
+  .checkbox:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.2;
+  }
+  .checkbox-sm {
+    --size: 1.25rem;
+    padding: 0.1875rem;
+  }
+
+  .toggle {
+    --size: 1.5rem;
+    --toggle-p: calc(var(--size) * 0.125);
+    --input-color: color-mix(in oklab, var(--color-base-content) 50%, #0000);
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    grid-template-columns: 0fr 1fr 1fr;
+    place-content: center;
+    width: calc((var(--size) * 2) - (1px + var(--toggle-p)) * 2);
+    height: var(--size);
+    padding: var(--toggle-p);
+    appearance: none;
+    border: 1px solid currentColor;
+    border-radius: calc(1rem + var(--toggle-p) + 1px);
+    color: var(--input-color);
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color 0.3s,
+      grid-template-columns 0.2s;
+  }
+  .toggle::before {
+    content: '';
+    position: relative;
+    grid-row-start: 1;
+    grid-column-start: 2;
+    aspect-ratio: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 1rem;
+    background-color: currentColor;
+    transition:
+      background-color 0.1s,
+      translate 0.2s,
+      inset-inline-start 0.2s;
+  }
+  .toggle:checked {
+    --input-color: var(--color-base-content);
+    grid-template-columns: 1fr 1fr 0fr;
+    background-color: var(--color-base-100);
+  }
+  .toggle-success:checked {
+    --input-color: var(--color-success);
+  }
+  .toggle:focus-visible {
+    outline: 2px solid;
+    outline-offset: 2px;
+  }
+  .toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+  }
+  .toggle-sm {
+    --size: 1.25rem;
+  }
+
+  .range {
+    --range-thumb: var(--color-base-100);
+    --range-thumb-size: 1.5rem;
+    --range-p: 0.25rem;
+    --range-bg: color-mix(in oklab, currentColor 10%, #0000);
+    --range-fill-x: calc(-100cqw - var(--range-thumb-size) / 2);
+    --range-fill: 0 0 0 2rem var(--range-thumb) inset, var(--range-fill-x) 0 0 100cqw;
+    width: clamp(3rem, 20rem, 100%);
+    height: var(--range-thumb-size);
+    overflow: hidden;
+    container-type: inline-size;
+    appearance: none;
+    border: none;
+    border-radius: calc(1rem + var(--range-p));
+    background-color: #0000;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track {
+    width: 100%;
+    height: calc(var(--range-thumb-size) * 0.5);
+    border-radius: 1rem;
+    background-color: var(--range-bg);
+  }
+  .range::-webkit-slider-thumb {
+    position: relative;
+    inset-block-start: 50%;
+    box-sizing: border-box;
+    width: var(--range-thumb-size);
+    height: var(--range-thumb-size);
+    appearance: none;
+    border: var(--range-p) solid;
+    border-radius: calc(1rem + var(--range-p));
+    background-color: var(--range-thumb);
+    color: currentColor;
+    box-shadow: var(--range-fill);
+    transform: translateY(-50%);
+  }
+  .range::-moz-range-track {
+    width: 100%;
+    height: calc(var(--range-thumb-size) * 0.5);
+    border-radius: 1rem;
+    background-color: var(--range-bg);
+  }
+  .range::-moz-range-thumb {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--range-thumb-size);
+    height: var(--range-thumb-size);
+    border: var(--range-p) solid;
+    border-radius: calc(1rem + var(--range-p));
+    background-color: currentColor;
+    color: currentColor;
+    box-shadow: var(--range-fill);
+  }
+  .range:focus {
+    outline: none;
+  }
+  .range:focus-visible {
+    outline: 2px solid;
+    outline-offset: 2px;
+  }
+  .range:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+  }
+  .range-success {
+    --range-thumb: var(--color-success-content);
+    color: var(--color-success);
+  }
+  .range-sm {
+    --range-thumb-size: 1.25rem;
+  }
+}

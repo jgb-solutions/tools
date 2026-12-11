@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1240" width="1600" height="1240">
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.2" fill="#f2c94c" opacity=".45"/></pattern>
+    <pattern id="dotsBlue" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2" fill="#4fc3f7" opacity=".35"/></pattern>
+    <pattern id="dotsPink" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2" fill="#ff5c8a" opacity=".28"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#1a1a1a"/></marker>
+    <style>
+      text{font-family:"Chalkboard SE","Comic Sans MS","Comic Neue",cursive;fill:#1a1a1a}
+      .title{font-size:64px;font-weight:700}.sub{font-size:22px}.ph{font-size:30px;font-weight:700}
+      .h{font-size:21px;font-weight:700}.t{font-size:17px}.s{font-size:14.5px}.tiny{font-size:12.5px}
+      .panel{stroke:#1a1a1a;stroke-width:5}.box{stroke:#1a1a1a;stroke-width:3.5}
+      .line{stroke:#1a1a1a;stroke-width:4;fill:none;marker-end:url(#arrow)}
+      .dash{stroke:#1a1a1a;stroke-width:3;fill:none;stroke-dasharray:9 7;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1600" height="1240" fill="#fff8e7"/><rect width="1600" height="1240" fill="url(#dots)"/>
+  <g transform="rotate(-1.2 800 80)"><rect x="38" y="30" width="1524" height="104" fill="#1a1a1a"/><rect x="30" y="22" width="1524" height="104" fill="#F7961D" class="panel"/>
+    <text x="60" y="96" class="title" style="fill:#fff">JGB TOOLS</text><text x="430" y="72" class="sub" style="fill:#fff;font-weight:700">A little toolbox, running on Cloudflare Workers</text><text x="430" y="104" class="sub" style="fill:#fff">tools.jgb.solutions · 10 free, privacy-friendly tools · web in 3 languages + mobile app</text></g>
+  <!-- 1 -->
+  <g><rect x="38" y="168" width="340" height="340" fill="#1a1a1a"/><rect x="30" y="160" width="340" height="340" fill="#fff" class="panel"/>
+    <text x="50" y="198" class="ph">1. You!</text><text x="50" y="230" class="s">People on a phone or computer</text>
+    <rect x="75" y="260" width="85" height="140" rx="14" fill="#4fc3f7" class="box"/><rect x="85" y="276" width="65" height="105" rx="5" fill="#fff" class="box" style="stroke-width:2"/>
+    <text x="118" y="330" text-anchor="middle" class="h" style="fill:#F7961D">QR</text>
+    <rect x="190" y="280" width="130" height="88" rx="6" fill="#a0f0c0" class="box"/><rect x="200" y="290" width="110" height="65" fill="#fff" class="box" style="stroke-width:2"/><path d="M176 368h158l-12 17H188z" fill="#ddd" class="box"/><text x="255" y="330" text-anchor="middle" class="t">jgb-tools</text>
+    <path d="M54 414h292a10 10 0 0 1 10 10v42a10 10 0 0 1-10 10H174l-26 22 5-22H54a10 10 0 0 1-10-10v-42a10 10 0 0 1 10-10z" fill="#fff" class="box"/>
+    <text x="65" y="441" class="t">“Can I check this link, make a QR,</text><text x="65" y="464" class="t">or see if that site is down?”</text></g>
+  <path d="M372 330h46" class="line"/>
+  <!-- 2 -->
+  <g><rect x="438" y="168" width="400" height="340" fill="#1a1a1a"/><rect x="430" y="160" width="400" height="340" fill="#fff" class="panel"/><rect x="430" y="160" width="400" height="340" fill="url(#dotsBlue)"/>
+    <text x="450" y="198" class="ph">2. Cloudflare</text><text x="450" y="222" class="s">The front door and the runtime</text>
+    <g transform="translate(0 24)">    <path d="M510 299a32 32 0 0 1 30-44 44 44 0 0 1 82-10 36 36 0 0 1 62 22 28 28 0 0 1 4 56H518a26 26 0 0 1-8-24z" fill="#ff9f45" class="box"/>
+    <text x="600" y="305" text-anchor="middle" class="h">WORKER</text></g>
+    <text x="452" y="372" class="t">🌐 DNS + custom domain</text><text x="452" y="402" class="t">⚡ Static files served at the edge</text><text x="452" y="432" class="t">🛡 Cloudflare handles the request</text><text x="452" y="462" class="t">📊 Workers Logs + traces</text>
+    <g transform="translate(766 280) rotate(-10)"><polygon points="0,-48 12,-20 44,-30 26,-4 52,14 20,18 24,50 0,30 -24,50 -20,18 -52,14 -26,-4 -44,-30 -12,-20" fill="#ffd93d" class="box"/><text x="0" y="5" text-anchor="middle" class="s" style="font-weight:700">EDGE</text></g></g>
+  <path d="M832 330h46" class="line"/><text x="840" y="352" class="tiny">dynamic</text>
+  <!-- 3 -->
+  <g><rect x="898" y="168" width="672" height="610" fill="#1a1a1a"/><rect x="890" y="160" width="672" height="610" fill="#fff" class="panel"/>
+    <text x="910" y="198" class="ph">3. Inside the Worker</text><text x="910" y="222" class="s">TanStack Start · React · workerd runtime</text>
+    <rect x="910" y="240" width="632" height="228" rx="12" fill="#e8f7ee" class="box"/>
+    <text x="928" y="270" class="h">Two doors to the same tool logic</text>
+    <rect x="928" y="286" width="286" height="64" rx="8" fill="#fff" class="box" style="stroke-width:2.5"/><text x="942" y="310" class="t" style="font-weight:700">Website</text><text x="942" y="334" class="s">server functions → in-process oRPC</text>
+    <rect x="1232" y="286" width="292" height="64" rx="8" fill="#fff" class="box" style="stroke-width:2.5"/><text x="1246" y="310" class="t" style="font-weight:700">Mobile app</text><text x="1246" y="334" class="s">typed oRPC API at /api/rpc</text>
+    <path d="M1071 350l110 32" class="line" style="stroke-width:3"/><path d="M1378 350l-118 32" class="line" style="stroke-width:3"/>
+    <rect x="1060" y="386" width="310" height="48" rx="8" fill="#ffd93d" class="box" style="stroke-width:2.5"/><text x="1215" y="416" text-anchor="middle" class="t" style="font-weight:700">Shared services + @jgb/core</text>
+    <text x="928" y="456" class="s">Rate limits, checks, link previews, 3 languages, admin, usage</text>
+    <path d="M1215 468v34" class="line" style="stroke-width:3"/>
+    <g transform="translate(928 510)"><path d="M0 15v82a75 17 0 0 0 150 0V15" fill="#4fc3f7" class="box"/><ellipse cx="75" cy="15" rx="75" ry="17" fill="#a8e3fb" class="box"/><text x="75" y="56" text-anchor="middle" class="h">D1 · SQLite</text><text x="75" y="78" text-anchor="middle" class="s">checks, lists, use</text><text x="75" y="96" text-anchor="middle" class="tiny">admin, devices, push</text></g>
+    <rect x="1104" y="510" width="190" height="116" rx="12" fill="#c9b6ff" class="box"/><text x="1199" y="542" text-anchor="middle" class="h">Static assets</text><text x="1199" y="570" text-anchor="middle" class="s">prerendered pages</text><text x="1199" y="594" text-anchor="middle" class="s">+ browser files</text>
+    <rect x="1310" y="510" width="214" height="116" rx="12" fill="#ffb4b4" class="box"/><text x="1417" y="542" text-anchor="middle" class="h">Browser tools</text><text x="1417" y="570" text-anchor="middle" class="s">QR, passwords, images</text><text x="1417" y="594" text-anchor="middle" class="s">stay on your device</text>
+    <path d="M1002 630v35" class="dash"/><rect x="928" y="670" width="596" height="72" rx="10" fill="#fff3c4" class="box"/><text x="946" y="698" class="t" style="font-weight:700">Fresh CSP nonce + security headers on each page</text><text x="946" y="722" class="s">Public pages are prerendered; visitor-specific data loads later.</text></g>
+  <!-- 4 -->
+  <g><rect x="38" y="538" width="800" height="240" fill="#1a1a1a"/><rect x="30" y="530" width="800" height="240" fill="#fff" class="panel"/><rect x="30" y="530" width="800" height="240" fill="url(#dotsPink)"/>
+    <text x="50" y="568" class="ph">4. Out to the wider web</text>
+    <rect x="50" y="590" width="250" height="160" rx="12" fill="#ff9f45" class="box"/><text x="175" y="620" text-anchor="middle" class="h">Safe fetches</text><text x="66" y="653" class="s">Is It Down + Link Preview</text><text x="66" y="677" class="s">fetch the URL the visitor gives</text><text x="66" y="701" class="s">10 s page check; public hosts only</text><text x="66" y="725" class="tiny">blocks private IPs + bad hops</text>
+    <path d="M302 670h38" class="line"/>
+    <rect x="350" y="590" width="225" height="68" rx="22" fill="#a0f0c0" class="box" style="stroke-width:2.5"/><text x="366" y="617" class="h">Visitor's website</text><text x="366" y="642" class="s">status or social preview tags</text>
+    <rect x="590" y="590" width="225" height="68" rx="22" fill="#d6c8ff" class="box" style="stroke-width:2.5"/><text x="606" y="617" class="h">11 thumbnail sites</text><text x="606" y="642" class="s">public APIs, allow-listed</text>
+    <rect x="350" y="674" width="225" height="68" rx="22" fill="#fff3a6" class="box" style="stroke-width:2.5"/><text x="366" y="701" class="h">Connection data</text><text x="366" y="726" class="s">IP + place shown, IP not kept</text><rect x="590" y="674" width="225" height="68" rx="22" fill="#9be7ff" class="box" style="stroke-width:2.5"/><text x="606" y="701" class="h">Expo push</text><text x="606" y="726" class="s">daily cron · weekly at most</text></g>
+  <path d="M890 650h-52" class="line"/>
+  <!-- 5 -->
+  <g><rect x="38" y="808" width="520" height="400" fill="#1a1a1a"/><rect x="30" y="800" width="520" height="400" fill="#fff" class="panel"/>
+    <text x="50" y="838" class="ph">5. Shipping a change</text>
+    <rect x="50" y="858" width="220" height="48" rx="8" fill="#e8f7ee" class="box" style="stroke-width:2.5"/><text x="64" y="888" class="t">Pull request / push</text>
+    <rect x="310" y="858" width="220" height="48" rx="8" fill="#e8f7ee" class="box" style="stroke-width:2.5"/><text x="324" y="888" class="t">CI checks</text>
+    <path d="M272 882h34" class="line" style="stroke-width:3"/>
+    <text x="64" y="942" class="s">Lint · format · unused-code check</text><text x="64" y="966" class="s">Types · unit tests · build · bundle budget</text>
+    <rect x="50" y="988" width="220" height="48" rx="8" fill="#ffd93d" class="box" style="stroke-width:2.5"/><text x="64" y="1018" class="t">Code changes?</text>
+    <rect x="310" y="988" width="220" height="48" rx="8" fill="#e8f7ee" class="box" style="stroke-width:2.5"/><text x="324" y="1018" class="t">Playwright E2E</text>
+    <path d="M272 1012h34" class="line" style="stroke-width:3"/>
+    <text x="64" y="1070" class="s">Markdown-only PRs skip browser tests.</text>
+    <rect x="50" y="1092" width="480" height="76" rx="10" fill="#fff3c4" class="box"/><text x="66" y="1122" class="t" style="font-weight:700">Workers Builds builds + deploys main</text><text x="66" y="1148" class="s">PR preview versions · IndexNow after production deploy</text>
+  </g>
+  <!-- 6 -->
+  <g><rect x="578" y="808" width="480" height="400" fill="#1a1a1a"/><rect x="570" y="800" width="480" height="400" fill="#fff" class="panel"/>
+    <text x="590" y="838" class="ph">6. The quiet helpers</text><text x="590" y="866" class="s">Lots of tools work entirely in the browser.</text>
+    <rect x="600" y="892" width="195" height="100" rx="12" fill="#a0f0c0" class="box"/><text x="697" y="925" text-anchor="middle" class="h">QR + passwords</text><text x="697" y="953" text-anchor="middle" class="s">made on device</text><text x="697" y="976" text-anchor="middle" class="s">+ proofreader (WASM)</text>
+    <rect x="820" y="892" width="210" height="100" rx="12" fill="#ffb4b4" class="box"/><text x="925" y="925" text-anchor="middle" class="h">Image compressor</text><text x="925" y="953" text-anchor="middle" class="s">canvas + ZIP in browser</text><text x="925" y="976" text-anchor="middle" class="s">EXIF/GPS stripped</text>
+    <path d="M795 942h20" class="line" style="stroke-width:3"/>
+    <text x="600" y="1032" class="h">When the server is needed…</text>
+    <text x="600" y="1062" class="s">• Shared oRPC logic serves web and app</text><text x="600" y="1086" class="s">• D1 stores checks, recent lists + counts</text><text x="600" y="1110" class="s">• Per-procedure limits slow abusive requests</text>
+    <path d="M600 1130h420a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8H600a8 8 0 0 1-8-8v-40a8 8 0 0 1 8-8z" fill="#ffd93d" class="box"/><text x="612" y="1157" class="s" style="font-weight:700">No login needed · no personal tracking</text></g>
+  <!-- 7 -->
+  <g><rect x="1078" y="808" width="492" height="400" fill="#1a1a1a"/><rect x="1070" y="800" width="492" height="400" fill="#fff" class="panel"/>
+    <text x="1090" y="838" class="ph">7. Real limits</text>
+    <text x="1090" y="876" class="t" style="font-weight:700">Worker safeguards · per request</text>
+    <text x="1090" y="904" class="s">CPU: 10,000 ms · subrequests: 200</text>
+    <text x="1090" y="938" class="t" style="font-weight:700">Is It Down · per caller</text>
+    <text x="1090" y="966" class="s">20 checks / minute · 200 / day</text>
+    <text x="1090" y="1000" class="t" style="font-weight:700">Link Preview · per caller</text>
+    <text x="1090" y="1028" class="s">20 checks / minute · 300 / day</text>
+    <text x="1090" y="1062" class="t" style="font-weight:700">Checks and fetches</text>
+    <text x="1090" y="1090" class="s">Fetch timeout: 10 s · redirects: max 5</text>
+    <text x="1090" y="1122" class="s">Ads: Google AdSense on website pages</text>
+    <text x="1090" y="1154" class="s">Logs + traces: Workers Logs · no external error service</text></g>
+  <text x="800" y="1230" text-anchor="middle" class="tiny">Source: README.md, CLAUDE.md, packages/core/src/tools.ts, i18n.ts, apps/web/README.md, apps/web/wrangler.jsonc, .github/workflows/ci.yml, rate-limit/safe-fetch/push-round</text>
+</svg>

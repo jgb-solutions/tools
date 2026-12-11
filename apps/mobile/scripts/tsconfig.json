@@ -1,0 +1,7 @@
+{
+  // Bun scripts run on Bun, not Hermes: they get Bun's runtime types, which the app itself must not see.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["bun-types"] },
+  "include": ["./*.ts"],
+  "exclude": []
+}

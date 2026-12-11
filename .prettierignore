@@ -1,0 +1,22 @@
+# generated
+apps/web/src/routeTree.gen.ts
+apps/web/drizzle/
+apps/mobile/expo-env.d.ts
+apps/web/worker-configuration.d.ts
+bun.lock
+# build / test output
+**/dist/
+**/.wrangler/
+**/.tanstack/
+**/.expo/
+**/.turbo/
+**/test-results/
+**/playwright-report/
+apps/web/public/
+apps/mobile/ios/
+apps/mobile/android/
+# Claude Code worktrees (copies of the repo) and local settings
+.claude/
+
+# Local git worktrees of other sessions (each formats its own files)
+.worktrees/
